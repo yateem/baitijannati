@@ -23,6 +23,10 @@ footer h3{margin:0}footer .row{justify-content:center;margin:12px 0}
 footer .btn{background:#fff;color:var(--main);box-shadow:0 3px 10px #6f5fa822}
 .pill{background:#ffffffb0;border-radius:99px;padding:4px 14px}
 input[type=radio]{width:auto}.ticks label{display:inline-block;margin:0 12px 0 0}
+.logo{height:40px;width:40px;object-fit:contain;border-radius:10px;vertical-align:middle}
+#flogo .logo{height:72px;width:72px}
+.thumb{display:inline-block;margin:4px;text-align:center}.thumb img{display:block;width:90px;height:90px;object-fit:cover;border-radius:10px;margin:auto}
+input[type=checkbox]{width:auto}
 select{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px}
 dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:8px 0}dd{margin:0}
 a{color:var(--main);text-decoration:none}
@@ -54,11 +58,11 @@ label{display:block;margin-bottom:8px;text-align:left}
 </style>
 </head>
 <body>
-<header><h1><i class="fa-solid fa-mosque"></i> บ้านเด็กกำพร้าบัยตีญันนาตี</h1><button aria-label="เปิดเมนู" onclick="document.body.classList.toggle('open')"><i class="fa-solid fa-bars"></i></button></header>
+<header><h1><span id="hlogo"><i class="fa-solid fa-mosque"></i></span> <span class="sname">บ้านเด็กกำพร้าบัยตีญันนาตี</span></h1><button aria-label="เปิดเมนู" onclick="document.body.classList.toggle('open')"><i class="fa-solid fa-bars"></i></button></header>
 <div id="shade" onclick="document.body.classList.remove('open')"></div>
 <nav><button class="alt" aria-label="ปิดเมนู" onclick="document.body.classList.remove('open')"><i class="fa-solid fa-xmark"></i></button><a href="#home"><i class="fa-solid fa-house"></i>หน้าหลัก</a><a href="#news"><i class="fa-solid fa-newspaper"></i>ข่าวสาร</a><a href="#about"><i class="fa-solid fa-mosque"></i>เกี่ยวกับเรา</a><a href="#donate"><i class="fa-solid fa-hand-holding-heart"></i>บริจาคและติดต่อ</a><a href="#kids"><i class="fa-solid fa-children"></i>เด็กที่เราดูแล</a><a href="#admin"><i class="fa-solid fa-user-lock"></i>แอดมิน</a></nav>
 <main id="app">กำลังโหลด...</main>
-<footer><i class="fa-solid fa-mosque fa-2x" style="color:var(--main)"></i><h3>บ้านเด็กกำพร้าบัยตีญันนาตี</h3><div id="faddr" class="pre"></div><div id="contact" class="row"></div><div id="stats" class="row"></div><small>ญะซากั้ลลอฮุค็อยร็อน ขออัลลอฮ์ทรงตอบแทนความดีแก่ท่าน</small></footer>
+<footer><div id="flogo" style="color:var(--main)"><i class="fa-solid fa-mosque fa-2x"></i></div><h3 class="sname">บ้านเด็กกำพร้าบัยตีญันนาตี</h3><div id="faddr" class="pre"></div><div id="contact" class="row"></div><div id="stats" class="row"></div><small>ญะซากั้ลลอฮุค็อยร็อน ขออัลลอฮ์ทรงตอบแทนความดีแก่ท่าน</small></footer>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz5UKiYNR-doEIEiF08mvYnguVX0FA8EP6J_PKYxMXVPvxyrHUf54SCIWab5aZZ8wCO/exec';
 const FAV="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14594a"/><text x="32" y="46" font-size="38" text-anchor="middle">🕌</text></svg>');
@@ -100,9 +104,10 @@ function field([k,l,t='text',v='']){
   }
   const n=`name="${k}"`;
   let h;
-  if(t==='area'||t==='imgs')h=`<textarea ${n} rows="3">${esc(v)}</textarea>`+(t==='imgs'?`<input type="file" data-for="${k}" accept="image/*" multiple>`:'');
+  if(t==='imgs')return `<div style="text-align:left">${l}<textarea ${n} hidden>${esc(v)}</textarea><div>${String(v).split('\n').filter(url).map(u=>`<span class="thumb"><img src="${url(u)}" alt=""><button type="button" class="alt" data-del="${url(u)}">ลบ</button></span>`).join('')}</div><input type="file" data-for="${k}" accept="image/*" multiple></div>`;
+  if(t==='area')h=`<textarea ${n} rows="3">${esc(v)}</textarea>`;
   else if(t==='life')h=`<select ${n}>${['','มีชีวิตอยู่','เสียชีวิต'].map(o=>`<option value="${o}" ${o===v?'selected':''}>${o||'ไม่ระบุ'}</option>`).join('')}</select>`;
-  else if(t==='pic'||t==='doc')h=`<input type="hidden" ${n} value="${esc(v)}">${url(v)?`<a href="${url(v)}" target="_blank">ดูไฟล์เดิม</a>`:''}<input type="file" data-one="${k}" ${t==='doc'?'data-priv="1" accept="image/*,.pdf"':'accept="image/*"'}>`;
+  else if(t==='pic'||t==='doc')h=`<input type="hidden" ${n} value="${esc(v)}">${url(v)?`<span class="thumb">${t==='pic'?`<img src="${url(v)}" alt="">`:`<a href="${url(v)}" target="_blank">ดูไฟล์เดิม</a>`}<br><input type="checkbox" data-clear="${k}"> ลบไฟล์นี้</span>`:''}<input type="file" data-one="${k}" ${t==='doc'?'data-priv="1" accept="image/*,.pdf"':'accept="image/*"'}>`;
   else if(t==='file')h=`<input type="file" ${n} accept="image/*">`;
   else h=`<input ${n} type="${t}" value="${esc(v)}">`;
   return `<label>${l}${h}</label>`;
@@ -140,7 +145,17 @@ async function onForm(e){
 }
 function form(title,fields,submit){
   Swal.fire({title:esc(title),showCancelButton:true,confirmButtonText:'บันทึก/ส่ง',cancelButtonText:'ยกเลิก',confirmButtonColor:'#6f5fa8',showLoaderOnConfirm:true,allowOutsideClick:false,
-  didOpen:()=>Swal.getHtmlContainer().querySelector('form').addEventListener('change',onForm),
+  didOpen:()=>{
+    const f=Swal.getHtmlContainer().querySelector('form');
+    f.addEventListener('change',onForm);
+    f.addEventListener('click',e=>{
+      const b=e.target.closest('[data-del]');
+      if(!b)return;
+      const box=b.closest('div').parentElement.querySelector('textarea');
+      box.value=box.value.split('\n').filter(u=>u&&url(u)!==esc(b.dataset.del)&&u!==b.dataset.del).join('\n');
+      b.parentElement.remove();
+    });
+  },
   html:`<form onsubmit="return false">${fields.map(field).join('')}</form>`,
   preConfirm:async()=>{
     try{
@@ -148,6 +163,7 @@ function form(title,fields,submit){
       for(const i of f.querySelectorAll('[data-for]'))for(const x of i.files){
         o[i.dataset.for]=(o[i.dataset.for]+'\n'+await api('upload',{file:await file64(x)})).trim();
       }
+      for(const i of f.querySelectorAll('[data-clear]:checked'))o[i.dataset.clear]='';
       for(const i of f.querySelectorAll('[data-one]'))if(i.files[0])o[i.dataset.one]=await api('upload',{file:await file64(i.files[0]),priv:!!i.dataset.priv});
       for(const i of f.querySelectorAll('[type=file][name]'))o[i.name]=await file64(i.files[0]);
       await submit(o);return true;
@@ -209,7 +225,7 @@ const F={
  News:[['title','หัวข้อ'],['body','เนื้อหา','area'],['images','รูปภาพ (รูปแรกเป็นปก)','imgs']],
  Children:[['photo','รูปโปรไฟล์ (ถ้ามี)','pic'],['c','สแกนบัตรประชาชนเด็ก','scan'],['citizenId','เลขบัตรประชาชน'],['first','ชื่อ'],['last','นามสกุล'],['birth','วันเดือนปีเกิด','date'],['address','ที่อยู่ปัจจุบัน','addr'],['','ข้อมูลบิดา','head'],['f','สแกนบัตรบิดา','scan'],['f_cid','เลขบัตรประชาชน'],['f_name','ชื่อ-สกุล'],['f_address','ที่อยู่','addr'],['f_status','สถานะ','life'],['','ข้อมูลมารดา','head'],['m','สแกนบัตรมารดา','scan'],['m_cid','เลขบัตรประชาชน'],['m_name','ชื่อ-สกุล'],['m_address','ที่อยู่','addr'],['m_status','สถานะ','life'],['','ข้อมูลผู้ปกครอง','head'],['_g','ผู้ปกครองคือ','guard'],['g','สแกนบัตรผู้ปกครอง','scan'],['g_cid','เลขบัตรประชาชน'],['g_name','ชื่อ-สกุล'],['g_address','ที่อยู่','addr'],['g_status','สถานะ'],['g_job','อาชีพ'],['g_income','รายได้ต่อเดือน (บาท)','number'],['','อื่นๆ','head'],['phone','เบอร์ติดต่อ','tel'],['cert','หนังสือรับรองจากอีหม่ำ (รูป/PDF)','doc'],['info','ข้อความแนะนำที่เปิดเผยได้','area'],['private','ข้อความที่ส่งให้ผู้ขอเมื่ออนุมัติ','area']],
  Admins:[['username','ชื่อผู้ใช้ (a-z, 0-9)'],['name','ชื่อที่แสดง'],['password','รหัสผ่าน (8 ตัวขึ้นไป / เว้นว่างถ้าไม่เปลี่ยน)','password']],
- Settings:[['about','เกี่ยวกับเรา','area'],['history','ประวัติ','area'],['address','ที่อยู่','area'],['map','ลิงก์แผนที่'],['bank','ธนาคาร'],['accountName','ชื่อบัญชี'],['accountNo','เลขบัญชี'],['promptpay','พร้อมเพย์'],['qr','รูป QR พร้อมเพย์','pic'],['phone','เบอร์โทร'],['email','อีเมลติดต่อ'],['line','ลิงก์ LINE'],['facebook','ลิงก์ Facebook'],['instagram','ลิงก์ Instagram'],['tiktok','ลิงก์ TikTok'],['youtube','ลิงก์ YouTube'],['favicon','Favicon','pic']]
+ Settings:[['siteName','ชื่อเว็บไซต์'],['logo','โลโก้ (แสดงบนเมนูและท้ายเว็บ)','pic'],['about','เกี่ยวกับเรา','area'],['history','ประวัติ','area'],['address','ที่อยู่','area'],['map','ลิงก์แผนที่'],['bank','ธนาคาร'],['accountName','ชื่อบัญชี'],['accountNo','เลขบัญชี'],['promptpay','พร้อมเพย์'],['qr','รูป QR พร้อมเพย์','pic'],['phone','เบอร์โทร'],['email','อีเมลติดต่อ'],['line','ลิงก์ LINE'],['facebook','ลิงก์ Facebook'],['instagram','ลิงก์ Instagram'],['tiktok','ลิงก์ TikTok'],['youtube','ลิงก์ YouTube'],['favicon','Favicon','pic']]
 };
 const TABS={Requests:'คำขอข้อมูล',Donations:'บริจาค',News:'ข่าว',Children:'เด็ก',Admins:'ผู้ดูแล',Settings:'ตั้งค่าเว็บ'};
 function admin(){
@@ -241,7 +257,10 @@ function decide(id,approve){
   if(approve)return yes('อนุมัติและส่งข้อมูลทางอีเมล?').then(y=>y&&act('decide',{id,approve}));
   form('ปฏิเสธคำขอ',[['reason','เหตุผล','area']],async o=>{await api('decide',{id,approve,...o});await reload()});
 }
-function chrome(){$('#contact').innerHTML=contacts();$('#faddr').textContent=D.settings.address;$('#fav').href=url(D.settings.favicon)?D.settings.favicon:FAV;stat()}
+function chrome(){$('#contact').innerHTML=contacts();$('#faddr').textContent=D.settings.address;const {siteName,logo,favicon}=D.settings;
+  $('#fav').href=url(favicon)?favicon:url(logo)?logo:FAV;
+  if(siteName){document.title=siteName;document.querySelectorAll('.sname').forEach(e=>e.textContent=siteName)}
+  for(const [sel,size] of [['#hlogo',''],['#flogo','fa-2x']])$(sel).innerHTML=url(logo)?`<img class="logo" src="${url(logo)}" alt="โลโก้">`:`<i class="fa-solid fa-mosque ${size}"></i>`;stat()}
 
 addEventListener('hashchange',()=>{document.body.classList.remove('open');render();scrollTo(0,0)});
 addEventListener('keydown',e=>e.key==='Escape'&&document.body.classList.remove('open'));
