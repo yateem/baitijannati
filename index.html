@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>บ้านเด็กกำพร้าบัยตีย์ญันนาตีย์</title>
+<meta property="og:title" content="บ้านเด็กกำพร้าบัยตีย์ญันนาตีย์">
+<meta property="og:description" content="ร่วมดูแลและสนับสนุนเด็กกำพร้า">
+<link rel="icon" id="fav">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Mali:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+<style>
+:root{--bg:#fdf9fb;--ink:#4a4563;--main:#6f5fa8;--pink:#fbdce6;--mint:#d5f0e5;--sky:#dcecfb;--sun:#fff0c2;--line:#eee6f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'IBM Plex Sans Thai',sans-serif}
+h1,h2,h3,.num{font-family:Mali,sans-serif;color:var(--main);line-height:1.4}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 16px;background:#fffffff2;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1rem,4vw,1.4rem);margin:0}
+main,footer{max-width:1040px;margin:auto;padding:16px}
+a{color:var(--main);text-decoration:none}
+button,.btn{font:inherit;border:0;border-radius:99px;min-height:44px;padding:8px 16px;background:var(--main);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.alt{background:var(--pink);color:var(--ink)}
+nav{position:fixed;z-index:20;top:0;bottom:0;right:0;width:min(290px,82vw);background:#fff;padding:16px;overflow:auto;transform:translateX(100%);visibility:hidden;transition:.25s}
+nav a{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px}
+nav a i{width:22px;text-align:center}
+nav a.on{background:var(--sky);font-weight:600}
+#shade{position:fixed;inset:0;z-index:10;background:#4a456355;display:none}
+.open nav{transform:none;visibility:visible}.open #shade{display:block}
+.arch{background:linear-gradient(var(--sky),var(--pink));border-radius:50% 50% 24px 24px/110px 110px 24px 24px;padding:40px 20px 20px;text-align:center}
+.arch svg{width:min(260px,70%)}
+.ar{font:clamp(1.4rem,5vw,2rem)/2.2 Amiri,serif;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px}
+.card{display:block;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+.card img.full{aspect-ratio:auto}
+.mint{background:var(--mint)}.sun{background:var(--sun)}
+.blur{filter:blur(5px);user-select:none}
+.num{font-size:clamp(1.8rem,8vw,2.8rem)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pre{white-space:pre-wrap}
+footer{text-align:center}
+input,textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px}
+label{display:block;margin-bottom:8px;text-align:left}
+:focus-visible{outline:3px solid #e58aa8}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><i class="fa-solid fa-mosque"></i> บ้านเด็กกำพร้าบัยตีย์ญันนาตีย์</h1><button aria-label="เปิดเมนู" onclick="document.body.classList.toggle('open')"><i class="fa-solid fa-bars"></i></button></header>
+<div id="shade" onclick="document.body.classList.remove('open')"></div>
+<nav><button class="alt" aria-label="ปิดเมนู" onclick="document.body.classList.remove('open')"><i class="fa-solid fa-xmark"></i></button><a href="#home"><i class="fa-solid fa-house"></i>หน้าหลัก</a><a href="#news"><i class="fa-solid fa-newspaper"></i>ข่าวสาร</a><a href="#about"><i class="fa-solid fa-mosque"></i>เกี่ยวกับเรา</a><a href="#donate"><i class="fa-solid fa-hand-holding-heart"></i>บริจาคและติดต่อ</a><a href="#kids"><i class="fa-solid fa-children"></i>เด็กที่เราดูแล</a><a href="#admin"><i class="fa-solid fa-user-lock"></i>แอดมิน</a></nav>
+<main id="app">กำลังโหลด...</main>
+<footer><div id="contact" class="row" style="justify-content:center"></div><p id="stats"></p></footer>
+<script>
+const API='https://script.google.com/macros/s/AKfycbz5UKiYNR-doEIEiF08mvYnguVX0FA8EP6J_PKYxMXVPvxyrHUf54SCIWab5aZZ8wCO/exec';
+const FAV="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14594a"/><text x="32" y="46" font-size="38" text-anchor="middle">🕌</text></svg>');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=u=>/^https?:\/\//i.test(u)?esc(u):'';
+const store=(s,k,v)=>{try{return v===undefined?s.getItem(k):s.setItem(k,v)}catch(e){return null}};
+let D,A,token='',tab='Requests';
+const vid=store(sessionStorage,'vid')||Math.random().toString(36).slice(2);
+const isNew=!store(sessionStorage,'vid');
+store(sessionStorage,'vid',vid);
+
+async function api(action,data={}){
+  const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...data,action,token})})).json();
+  if(!r.ok)throw Error(r.error);
+  return r.data;
+}
+const toast=t=>Swal.fire({toast:true,position:'top',icon:'success',title:t,timer:2500,showConfirmButton:false});
+const yes=async t=>(await Swal.fire({title:t,icon:'question',showCancelButton:true,confirmButtonText:'ยืนยัน',cancelButtonText:'ยกเลิก',confirmButtonColor:'#6f5fa8'})).isConfirmed;
+async function run(fn,done){
+  Swal.fire({title:'กำลังดำเนินการ...',allowOutsideClick:false,showConfirmButton:false,didOpen:()=>Swal.showLoading()});
+  try{await fn();done?toast(done):Swal.close()}catch(e){Swal.fire({icon:'error',title:'ไม่สำเร็จ',text:e.message})}
+}
+const file64=f=>new Promise((ok,no)=>{
+  if(!f||f.size>5e6)return no(Error('เลือกรูปขนาดไม่เกิน 5MB'));
+  const r=new FileReader();
+  r.onload=()=>ok({name:f.name,type:f.type,data:r.result.split(',')[1]});
+  r.onerror=no;r.readAsDataURL(f);
+});
+
+// fields: [key,label,type,value]
+function form(title,fields,submit){
+  Swal.fire({title:esc(title),showCancelButton:true,confirmButtonText:'ส่งข้อมูล',cancelButtonText:'ยกเลิก',confirmButtonColor:'#6f5fa8',showLoaderOnConfirm:true,allowOutsideClick:false,
+  html:`<form onsubmit="return false">${fields.map(([k,l,t='text',v=''])=>`<label>${l}${
+    t==='area'||t==='imgs'?`<textarea name="${k}" rows="3">${esc(v)}</textarea>`:
+    t==='file'?`<input type="file" name="${k}" accept="image/*" required>`:
+    `<input name="${k}" type="${t}" value="${esc(v)}" ${t==='number'?'min="1"':''}>`
+  }${t==='imgs'?`<input type="file" data-for="${k}" accept="image/*" multiple>`:''}</label>`).join('')}</form>`,
+  preConfirm:async()=>{
+    try{
+      const f=Swal.getHtmlContainer().querySelector('form'),o=Object.fromEntries(new FormData(f));
+      for(const i of f.querySelectorAll('[data-for]'))for(const x of i.files){
+        o[i.dataset.for]=(o[i.dataset.for]+'\n'+await api('upload',{file:await file64(x)})).trim();
+      }
+      for(const i of f.querySelectorAll('[type=file][name]'))o[i.name]=await file64(i.files[0]);
+      await submit(o);return true;
+    }catch(e){Swal.showValidationMessage(esc(e.message));return false}
+  }}).then(r=>r.isConfirmed&&toast('สำเร็จ'));
+}
+
+const imgs=n=>n.images.split('\n').filter(url);
+const cover=n=>url(imgs(n)[0])||url(D.settings.favicon)||FAV;
+function share(hash,title){
+  const u=location.href.split('#')[0]+'#'+hash,e=encodeURIComponent(u);
+  Swal.fire({title:'แชร์'+esc(title),showConfirmButton:false,showCloseButton:true,html:`<div class="row"><a class="btn" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${e}">Facebook</a><a class="btn" target="_blank" href="https://social-plugins.line.me/lineit/share?url=${e}">LINE</a><a class="btn" target="_blank" href="https://twitter.com/intent/tweet?url=${e}">X</a><button id="cp">คัดลอกลิงก์</button></div>`});
+  $('#cp').onclick=()=>run(()=>navigator.clipboard.writeText(u),'คัดลอกแล้ว');
+}
+const newsCard=n=>`<a class="card" href="#news-${esc(n.id)}"><img src="${cover(n)}" alt=""><h3>${esc(n.title)}</h3><small>${esc(n.date)} | อ่าน ${esc(n.views)} ครั้ง</small></a>`;
+const kidCard=c=>`<div class="card"><img src="${url(c.photo)||FAV}" alt=""><h3>น้อง${esc(c.first)} <span class="blur" aria-label="ปกปิดนามสกุล">นามสกุล</span></h3><p class="pre">${esc(c.info)}</p><div class="row"><button onclick="ask('${esc(c.id)}')"><i class="fa-solid fa-envelope"></i> ขอข้อมูล</button><button onclick="give('${esc(c.id)}')"><i class="fa-solid fa-heart"></i> บริจาคสนับสนุน</button><button class="alt" onclick="share('kid-${esc(c.id)}','น้อง')"><i class="fa-solid fa-share-nodes"></i> แชร์</button></div></div>`;
+const ask=id=>form('ขอข้อมูลเด็ก',[['name','ชื่อ-นามสกุลผู้ขอ'],['email','อีเมล (Gmail)','email'],['phone','เบอร์โทร','tel'],['purpose','วัตถุประสงค์','area']],o=>api('request',{...o,childId:id}));
+const give=id=>{
+  const c=D.kids.find(x=>x.id===id);
+  form(c?'บริจาคให้น้อง'+c.first:'แจ้งโอนบริจาค',[['name','ชื่อผู้บริจาค'],['phone','เบอร์โทร','tel'],['amount','จำนวนเงิน (บาท)','number'],['slip','สลิปการโอน','file']],o=>api('donate',{...o,childId:id}));
+};
+function contacts(){
+  const s=D.settings;
+  return [s.phone&&`<a class="btn" href="tel:${esc(s.phone.replace(/[^\d+]/g,''))}"><i class="fa-solid fa-phone"></i> ${esc(s.phone)}</a>`,
+    s.email&&`<a class="btn" href="mailto:${esc(s.email)}"><i class="fa-solid fa-envelope"></i> อีเมล</a>`,
+    ...['line','facebook','instagram','tiktok','youtube','map'].map(k=>url(s[k])&&`<a class="btn" target="_blank" rel="noopener" href="${url(s[k])}"><i class="${k==='map'?'fa-solid fa-location-dot':'fa-brands fa-'+k}"></i> ${k==='map'?'แผนที่':k}</a>`)].filter(Boolean).join('');
+}
+const stat=()=>$('#stats').textContent=`เข้าชมทั้งหมด ${D.stats.visits} ครั้ง | ออนไลน์ ${D.stats.online} คน`;
+
+const ART=`<svg viewBox="0 0 240 130" role="img" aria-label="บ้านน้อยใต้แสงจันทร์"><circle cx="200" cy="28" r="18" fill="#ffd978"/><circle cx="208" cy="22" r="16" fill="#e5e6fa"/><ellipse cx="120" cy="122" rx="115" ry="8" fill="#bfe6d2"/><path d="M65 65Q120-5 175 65Z" fill="#b9a7e6"/><rect x="70" y="62" width="100" height="60" rx="8" fill="#fff"/><path d="M106 122V96q14-22 28 0v26Z" fill="#f4a9c0"/><g fill="#a9d4f5"><circle cx="88" cy="90" r="10"/><circle cx="152" cy="90" r="10"/></g><g fill="#ffd978"><circle cx="30" cy="35" r="4"/><circle cx="55" cy="15" r="3"/></g><g fill="#8fd0b0"><circle cx="38" cy="102" r="20"/><circle cx="204" cy="104" r="17"/></g></svg>`;
+const AYAT=[
+ ['فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ','ดังนั้นส่วนเด็กกำพร้า เจ้าอย่าได้ข่มเหงเขา','อัฎ-ฎุฮา 93:9'],
+ ['وَيُطْعِمُونَ ٱلطَّعَامَ عَلَىٰ حُبِّهِۦ مِسْكِينًا وَيَتِيمًا وَأَسِيرًا','และพวกเขาให้อาหารแก่คนขัดสน เด็กกำพร้า และเชลย ทั้งที่ตนก็รักอาหารนั้น','อัล-อินซาน 76:8']];
+function render(){
+  if(!D)return;
+  const h=location.hash.slice(1)||'home',[p,...r]=h.split('-'),id=r.join('-'),s=D.settings;
+  let out='';
+  document.querySelectorAll('nav a').forEach(a=>a.className=a.hash==='#'+p?'on':'');
+  if(p==='home')out=`<section class="arch">${ART}${AYAT.map(a=>`<p class="ar" dir="rtl">${a[0]}</p><p>“${a[1]}”<br><small>${a[2]}</small></p>`).join('')}</section>
+    <div class="card mint" style="text-align:center;margin-top:16px"><i class="fa-solid fa-children fa-2x"></i><div class="num">${D.kids.length}</div>เด็กที่อยู่ภายใต้การดูแล</div>
+    <h2>ข่าวสารล่าสุด</h2><div class="grid">${D.news.slice(0,3).map(newsCard).join('')||'ยังไม่มีข่าว'}</div>`;
+  else if(p==='news'){
+    const n=D.news.find(x=>x.id===id);
+    out=n?`<article class="card"><h2>${esc(n.title)}</h2><small>${esc(n.date)} | อ่าน <span id="v">${esc(n.views)}</span> ครั้ง</small><p class="pre">${esc(n.body)}</p>${imgs(n).map(u=>`<img class="full" src="${url(u)}" alt="">`).join('')}<button onclick="share('news-${esc(n.id)}','ข่าว')"><i class="fa-solid fa-share-nodes"></i> แชร์ข่าวนี้</button></article>`
+      :`<h2>ข่าวสาร/ประชาสัมพันธ์</h2><div class="grid">${D.news.map(newsCard).join('')||'ยังไม่มีข่าว'}</div>`;
+    if(n&&!store(sessionStorage,'n'+id)){store(sessionStorage,'n'+id,1);api('view',{id}).then(v=>{n.views=v;if($('#v'))$('#v').textContent=v}).catch(()=>{})}
+  }
+  else if(p==='about')out=`<div class="card"><h2>เกี่ยวกับเรา</h2><p class="pre">${esc(s.about)}</p><h3>ประวัติการก่อตั้ง</h3><p class="pre">${esc(s.history)}</p><h3>สถานที่</h3><p class="pre">${esc(s.address)}</p>${url(s.map)?`<a class="btn" target="_blank" href="${url(s.map)}">เปิดแผนที่</a>`:''}</div>`;
+  else if(p==='donate')out=`<div class="card sun" style="text-align:center"><h2><i class="fa-solid fa-hand-holding-heart"></i> สนับสนุนบริจาค</h2><p>${esc(s.bank)}<br>${esc(s.accountName)}</p><div class="num">${esc(s.accountNo)}</div><p>พร้อมเพย์: ${esc(s.promptpay)}</p>${url(s.qr)?`<img class="full" style="max-width:280px" src="${url(s.qr)}" alt="QR พร้อมเพย์">`:''}<p><button onclick="give('')"><i class="fa-solid fa-receipt"></i> แจ้งโอนและแนบสลิป</button></p></div><div class="card"><h3>ติดต่อเรา</h3><div class="row">${contacts()}</div></div>`;
+  else if(p==='kids'||p==='kid')out=`<h2>เด็กที่เราดูแล</h2><div class="grid">${D.kids.filter(c=>p==='kids'||c.id===id).map(kidCard).join('')||'ยังไม่มีข้อมูล'}</div>`;
+  else if(p==='admin')out=admin();
+  $('#app').innerHTML=out;
+}
+
+const F={
+ News:[['title','หัวข้อ'],['body','เนื้อหา','area'],['images','รูปภาพ (รูปแรกเป็นปก)','imgs']],
+ Children:[['first','ชื่อ (แสดงสาธารณะ)'],['last','นามสกุล (ไม่แสดง)'],['info','ข้อมูลที่แสดงสาธารณะ','area'],['private','ข้อมูลส่วนตัว (ส่งเมื่ออนุมัติ)','area'],['photo','รูปเด็ก (ใช้ 1 ลิงก์)','imgs']],
+ Settings:[['about','เกี่ยวกับเรา','area'],['history','ประวัติ','area'],['address','ที่อยู่','area'],['map','ลิงก์แผนที่'],['bank','ธนาคาร'],['accountName','ชื่อบัญชี'],['accountNo','เลขบัญชี'],['promptpay','พร้อมเพย์'],['qr','รูป QR (ใช้ 1 ลิงก์)','imgs'],['phone','เบอร์โทร'],['email','อีเมลติดต่อ'],['line','ลิงก์ LINE'],['facebook','ลิงก์ Facebook'],['instagram','ลิงก์ Instagram'],['tiktok','ลิงก์ TikTok'],['youtube','ลิงก์ YouTube'],['favicon','Favicon (ใช้ 1 ลิงก์)','imgs']]
+};
+const TABS={Requests:'คำขอข้อมูล',Donations:'บริจาค',News:'ข่าว',Children:'เด็ก',Settings:'ตั้งค่าเว็บ'};
+function admin(){
+  if(!token)return `<div class="card"><h2>เข้าสู่ระบบแอดมิน</h2><form onsubmit="event.preventDefault();login(this.p.value)"><label>รหัสผ่าน<input name="p" type="password" required></label><button><i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ</button></form></div>`;
+  const wait={Requests:'รอพิจารณา',Donations:'รอตรวจสอบ'};
+  const head=`<div class="row">${Object.entries(TABS).map(([k,v])=>{const n=wait[k]?A[k].filter(x=>x.status===wait[k]).length:0;return `<button class="${k===tab?'':'alt'}" onclick="tab='${k}';render()">${v}${n?` <i class="fa-solid fa-bell"></i>${n}`:''}</button>`}).join('')}<button class="alt" onclick="run(reload)">รีเฟรช</button></div><br>`;
+  if(tab==='Settings')return head+`<button onclick="edit('')">แก้ไขการตั้งค่า</button>`;
+  const kid=i=>esc(A.Children.find(c=>c.id===i)?.first||'ทั่วไป');
+  const item=x=>{
+    const i=esc(x.id);
+    if(tab==='Requests')return `<b>${esc(x.name)}</b> ขอข้อมูลน้อง${kid(x.childId)}<br>${esc(x.email)} | ${esc(x.phone)}<p>${esc(x.purpose)}</p>${esc(x.date)} | ${esc(x.status)} ${esc(x.reason)}${x.status==='รอพิจารณา'?`<div class="row"><button onclick="decide('${i}',true)"><i class="fa-solid fa-check"></i> อนุมัติ</button><button class="alt" onclick="decide('${i}',false)"><i class="fa-solid fa-xmark"></i> ปฏิเสธ</button></div>`:''}`;
+    if(tab==='Donations')return `<b>${esc(x.name)}</b> ${esc(x.amount)} บาท ให้: ${kid(x.childId)}<br>${esc(x.date)} | ${esc(x.phone)} | ${esc(x.status)}<div class="row"><a href="${url(x.slip)}" target="_blank">ดูสลิป</a>${x.status==='รอตรวจสอบ'?`<button onclick="act('confirmDonation',{id:'${i}'})">ยืนยันยอด</button>`:''}</div>`;
+    return `<b>${esc(x.title||x.first+' '+x.last)}</b><div class="row"><button onclick="edit('${i}')"><i class="fa-solid fa-pen"></i> แก้ไข</button><button class="alt" onclick="yes('ลบรายการนี้?').then(y=>y&&act('remove',{sheet:tab,id:'${i}'}))"><i class="fa-solid fa-trash"></i> ลบ</button></div>`;
+  };
+  return head+(F[tab]?`<p><button onclick="edit('')"><i class="fa-solid fa-plus"></i> เพิ่มรายการ</button></p>`:'')+(A[tab].map(x=>`<div class="card">${item(x)}</div>`).join('')||'ยังไม่มีรายการ');
+}
+async function reload(){A=await api('list');D=await api('init',{vid});render();chrome()}
+const login=p=>run(async()=>{token=await api('login',{password:p});await reload()});
+const act=(a,d)=>run(async()=>{await api(a,d);await reload()},'บันทึกแล้ว');
+function edit(id){
+  const row=tab==='Settings'?A.settings:A[tab].find(x=>x.id===id)||{};
+  form(TABS[tab],F[tab].map(([k,l,t])=>[k,l,t,row[k]]),async o=>{['photo','qr','favicon'].forEach(k=>o[k]&&(o[k]=o[k].trim().split('\n').pop()));await api('save',{sheet:tab,row:{...o,id}});await reload()});
+}
+function decide(id,approve){
+  if(approve)return yes('อนุมัติและส่งข้อมูลทางอีเมล?').then(y=>y&&act('decide',{id,approve}));
+  form('ปฏิเสธคำขอ',[['reason','เหตุผล','area']],async o=>{await api('decide',{id,approve,...o});await reload()});
+}
+function chrome(){$('#contact').innerHTML=contacts();$('#fav').href=url(D.settings.favicon)?D.settings.favicon:FAV;stat()}
+
+addEventListener('hashchange',()=>{document.body.classList.remove('open');render();scrollTo(0,0)});
+addEventListener('keydown',e=>e.key==='Escape'&&document.body.classList.remove('open'));
+run(async()=>{
+  D=await api('init',{vid,isNew});chrome();render();
+  setInterval(()=>api('ping',{vid}).then(s=>{D.stats=s;stat()}).catch(()=>{}),60000);
+});
+</script>
+</body>
+</html>
