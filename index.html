@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>บ้านเด็กกำพร้าบัยตีย์ญันนาตีย์</title>
-<meta property="og:title" content="บ้านเด็กกำพร้าบัยตีย์ญันนาตีย์">
+<title>บ้านเด็กกำพร้าบัยตีญันนาตี</title>
+<meta property="og:title" content="บ้านเด็กกำพร้าบัยตีญันนาตี">
 <meta property="og:description" content="ร่วมดูแลและสนับสนุนเด็กกำพร้า">
 <link rel="icon" id="fav">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Mali:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
@@ -22,6 +22,7 @@ footer{margin-top:32px;padding:28px 16px;background:linear-gradient(135deg,var(-
 footer h3{margin:0}footer .row{justify-content:center;margin:12px 0}
 footer .btn{background:#fff;color:var(--main);box-shadow:0 3px 10px #6f5fa822}
 .pill{background:#ffffffb0;border-radius:99px;padding:4px 14px}
+input[type=radio]{width:auto}.ticks label{display:inline-block;margin:0 12px 0 0}
 select{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px}
 dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:8px 0}dd{margin:0}
 a{color:var(--main);text-decoration:none}
@@ -53,11 +54,11 @@ label{display:block;margin-bottom:8px;text-align:left}
 </style>
 </head>
 <body>
-<header><h1><i class="fa-solid fa-mosque"></i> บ้านเด็กกำพร้าบัยตีย์ญันนาตีย์</h1><button aria-label="เปิดเมนู" onclick="document.body.classList.toggle('open')"><i class="fa-solid fa-bars"></i></button></header>
+<header><h1><i class="fa-solid fa-mosque"></i> บ้านเด็กกำพร้าบัยตีญันนาตี</h1><button aria-label="เปิดเมนู" onclick="document.body.classList.toggle('open')"><i class="fa-solid fa-bars"></i></button></header>
 <div id="shade" onclick="document.body.classList.remove('open')"></div>
 <nav><button class="alt" aria-label="ปิดเมนู" onclick="document.body.classList.remove('open')"><i class="fa-solid fa-xmark"></i></button><a href="#home"><i class="fa-solid fa-house"></i>หน้าหลัก</a><a href="#news"><i class="fa-solid fa-newspaper"></i>ข่าวสาร</a><a href="#about"><i class="fa-solid fa-mosque"></i>เกี่ยวกับเรา</a><a href="#donate"><i class="fa-solid fa-hand-holding-heart"></i>บริจาคและติดต่อ</a><a href="#kids"><i class="fa-solid fa-children"></i>เด็กที่เราดูแล</a><a href="#admin"><i class="fa-solid fa-user-lock"></i>แอดมิน</a></nav>
 <main id="app">กำลังโหลด...</main>
-<footer><i class="fa-solid fa-mosque fa-2x" style="color:var(--main)"></i><h3>บ้านเด็กกำพร้าบัยตีย์ญันนาตีย์</h3><div id="faddr" class="pre"></div><div id="contact" class="row"></div><div id="stats" class="row"></div><small>ญะซากั้ลลอฮุค็อยร็อน ขออัลลอฮ์ทรงตอบแทนความดีแก่ท่าน</small></footer>
+<footer><i class="fa-solid fa-mosque fa-2x" style="color:var(--main)"></i><h3>บ้านเด็กกำพร้าบัยตีญันนาตี</h3><div id="faddr" class="pre"></div><div id="contact" class="row"></div><div id="stats" class="row"></div><small>ญะซากั้ลลอฮุค็อยร็อน ขออัลลอฮ์ทรงตอบแทนความดีแก่ท่าน</small></footer>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz5UKiYNR-doEIEiF08mvYnguVX0FA8EP6J_PKYxMXVPvxyrHUf54SCIWab5aZZ8wCO/exec';
 const FAV="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14594a"/><text x="32" y="46" font-size="38" text-anchor="middle">🕌</text></svg>');
@@ -91,6 +92,12 @@ const file64=f=>new Promise((ok,no)=>{
 // fields: [key,label,type,value]
 function field([k,l,t='text',v='']){
   if(t==='head')return `<h3>${l}</h3>`;
+  if(t==='scan')return `<label class="card mint"><i class="fa-solid fa-id-card"></i> ${l}<input type="file" data-ocr="${k}" accept="image/jpeg,image/png"><small></small></label>`;
+  if(t==='guard')return `<label>${l}<select name="_guard"><option value="">บุคคลอื่น (กรอกเอง)</option><option value="f">บิดา</option><option value="m">มารดา</option></select></label>`;
+  if(t==='addr'){
+    const from=[['address','เด็ก'],['f_address','บิดา'],['m_address','มารดา'],['g_address','ผู้ปกครอง']].filter(x=>x[0]!==k);
+    return `<div><label>${l}<textarea name="${k}" rows="3">${esc(v)}</textarea></label><div class="ticks" style="text-align:left">ใช้ที่อยู่เดียวกับ: ${from.map(([a,n])=>`<label><input type="radio" name="_a_${k}" data-from="${a}" data-to="${k}"> ${n}</label>`).join('')}</div></div>`;
+  }
   const n=`name="${k}"`;
   let h;
   if(t==='area'||t==='imgs')h=`<textarea ${n} rows="3">${esc(v)}</textarea>`+(t==='imgs'?`<input type="file" data-for="${k}" accept="image/*" multiple>`:'');
@@ -100,8 +107,40 @@ function field([k,l,t='text',v='']){
   else h=`<input ${n} type="${t}" value="${esc(v)}">`;
   return `<label>${l}${h}</label>`;
 }
+// ย่อรูปก่อนส่ง OCR
+const shrink=file=>new Promise((ok,no)=>{
+  const img=new Image(),src=URL.createObjectURL(file);
+  img.onload=()=>{
+    const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(src);
+    ok({name:'card.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',.9).split(',')[1]});
+  };
+  img.onerror=()=>no(Error('เปิดรูปไม่ได้'));img.src=src;
+});
+async function onForm(e){
+  const t=e.target,f=t.form,set=(k,v)=>{if(v&&f.elements[k])f.elements[k].value=v};
+  if(t.dataset.to)set(t.dataset.to,f.elements[t.dataset.from].value);
+  if(t.name==='_guard'&&t.value){
+    ['cid','name','address'].forEach(k=>f.elements['g_'+k].value=f.elements[t.value+'_'+k].value);
+    set('g_status',t.value==='f'?'บิดา':'มารดา');
+  }
+  const p=t.dataset.ocr;
+  if(p&&t.files[0]){
+    const note=t.nextElementSibling;
+    note.textContent='กำลังอ่านบัตร...';Swal.disableButtons();
+    try{
+      const r=await api('ocr',{file:await shrink(t.files[0])});
+      if(p==='c'){set('citizenId',r.cid);set('first',r.first);set('last',r.last);set('birth',r.birth);set('address',r.address)}
+      else{set(p+'_cid',r.cid);set(p+'_name',r.first&&r.title+r.first+' '+r.last);set(p+'_address',r.address)}
+      note.textContent=Object.keys(r).length?'กรอกให้แล้ว กรุณาตรวจทานกับบัตรทุกช่อง':'อ่านไม่ได้ ลองถ่ายให้ชัดขึ้นหรือกรอกเอง';
+    }catch(err){note.textContent=err.message}
+    Swal.enableButtons();
+  }
+}
 function form(title,fields,submit){
   Swal.fire({title:esc(title),showCancelButton:true,confirmButtonText:'บันทึก/ส่ง',cancelButtonText:'ยกเลิก',confirmButtonColor:'#6f5fa8',showLoaderOnConfirm:true,allowOutsideClick:false,
+  didOpen:()=>Swal.getHtmlContainer().querySelector('form').addEventListener('change',onForm),
   html:`<form onsubmit="return false">${fields.map(field).join('')}</form>`,
   preConfirm:async()=>{
     try{
@@ -168,7 +207,7 @@ function render(){
 
 const F={
  News:[['title','หัวข้อ'],['body','เนื้อหา','area'],['images','รูปภาพ (รูปแรกเป็นปก)','imgs']],
- Children:[['photo','รูปโปรไฟล์ (ถ้ามี)','pic'],['citizenId','เลขบัตรประชาชน'],['first','ชื่อ'],['last','นามสกุล'],['birth','วันเดือนปีเกิด','date'],['address','ที่อยู่ปัจจุบัน','area'],['','ข้อมูลบิดา','head'],['f_cid','เลขบัตรประชาชน'],['f_name','ชื่อ-สกุล'],['f_address','ที่อยู่','area'],['f_status','สถานะ','life'],['','ข้อมูลมารดา','head'],['m_cid','เลขบัตรประชาชน'],['m_name','ชื่อ-สกุล'],['m_address','ที่อยู่','area'],['m_status','สถานะ','life'],['','ข้อมูลผู้ปกครอง','head'],['g_cid','เลขบัตรประชาชน'],['g_name','ชื่อ-สกุล'],['g_address','ที่อยู่','area'],['g_status','สถานะ'],['g_job','อาชีพ'],['g_income','รายได้ต่อเดือน (บาท)','number'],['','อื่นๆ','head'],['phone','เบอร์ติดต่อ','tel'],['cert','หนังสือรับรองจากอีหม่ำ (รูป/PDF)','doc'],['info','ข้อความแนะนำที่เปิดเผยได้','area'],['private','ข้อความที่ส่งให้ผู้ขอเมื่ออนุมัติ','area']],
+ Children:[['photo','รูปโปรไฟล์ (ถ้ามี)','pic'],['c','สแกนบัตรประชาชนเด็ก','scan'],['citizenId','เลขบัตรประชาชน'],['first','ชื่อ'],['last','นามสกุล'],['birth','วันเดือนปีเกิด','date'],['address','ที่อยู่ปัจจุบัน','addr'],['','ข้อมูลบิดา','head'],['f','สแกนบัตรบิดา','scan'],['f_cid','เลขบัตรประชาชน'],['f_name','ชื่อ-สกุล'],['f_address','ที่อยู่','addr'],['f_status','สถานะ','life'],['','ข้อมูลมารดา','head'],['m','สแกนบัตรมารดา','scan'],['m_cid','เลขบัตรประชาชน'],['m_name','ชื่อ-สกุล'],['m_address','ที่อยู่','addr'],['m_status','สถานะ','life'],['','ข้อมูลผู้ปกครอง','head'],['_g','ผู้ปกครองคือ','guard'],['g','สแกนบัตรผู้ปกครอง','scan'],['g_cid','เลขบัตรประชาชน'],['g_name','ชื่อ-สกุล'],['g_address','ที่อยู่','addr'],['g_status','สถานะ'],['g_job','อาชีพ'],['g_income','รายได้ต่อเดือน (บาท)','number'],['','อื่นๆ','head'],['phone','เบอร์ติดต่อ','tel'],['cert','หนังสือรับรองจากอีหม่ำ (รูป/PDF)','doc'],['info','ข้อความแนะนำที่เปิดเผยได้','area'],['private','ข้อความที่ส่งให้ผู้ขอเมื่ออนุมัติ','area']],
  Admins:[['username','ชื่อผู้ใช้ (a-z, 0-9)'],['name','ชื่อที่แสดง'],['password','รหัสผ่าน (8 ตัวขึ้นไป / เว้นว่างถ้าไม่เปลี่ยน)','password']],
  Settings:[['about','เกี่ยวกับเรา','area'],['history','ประวัติ','area'],['address','ที่อยู่','area'],['map','ลิงก์แผนที่'],['bank','ธนาคาร'],['accountName','ชื่อบัญชี'],['accountNo','เลขบัญชี'],['promptpay','พร้อมเพย์'],['qr','รูป QR พร้อมเพย์','pic'],['phone','เบอร์โทร'],['email','อีเมลติดต่อ'],['line','ลิงก์ LINE'],['facebook','ลิงก์ Facebook'],['instagram','ลิงก์ Instagram'],['tiktok','ลิงก์ TikTok'],['youtube','ลิงก์ YouTube'],['favicon','Favicon','pic']]
 };
